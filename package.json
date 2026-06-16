@@ -1,16 +1,31 @@
 {
   "name": "hyprthemer",
   "version": "1.0.0",
-  "description": "Elegant CLI theme manager for Hyprland, Waybar, Alacritty and more",
+  "description": "A sleek CLI tool to search, install, and rollback Hyprland desktop themes.",
+  "main": "index.js",
   "type": "module",
   "bin": {
     "hyprthemer": "./index.js"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lumanis45/hyprthemer.git"
+  },
+  "keywords": [
+    "hyprland",
+    "rice",
+    "theme-manager",
+    "dotfiles",
+    "waybar",
+    "wofi"
+  ],
+  "author": "Lumanis45",
+  "license": "MIT",
   "dependencies": {
-    "@clack/prompts": "^0.9.1",
-    "cac": "^6.7.14",
-    "fs-extra": "^11.2.0",
+    "@clack/prompts": "^1.5.1",
+    "cac": "^7.0.0",
+    "fs-extra": "^11.3.5",
     "picocolors": "^1.1.1",
-    "smol-toml": "^1.3.1"
+    "smol-toml": "^1.6.1"
   }
 }
