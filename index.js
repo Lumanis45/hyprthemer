@@ -199,7 +199,10 @@ async function fetchRegistry() {
 }
 
 cli
-  .command("search <query>", "Search themes in global registry")
+  .command(
+    "search [query]",
+    "Search themes in global registry (leave empty to view all)",
+  )
   .action(async (query) => {
     const t = await getLangPack();
     p.intro(color.bgCyan(color.black(t.intro_search)));
@@ -215,11 +218,15 @@ cli
     }
     s.stop(t.registry_ok);
 
-    const results = Object.entries(registry).filter(
-      ([key, info]) =>
-        key.toLowerCase().includes(query.toLowerCase()) ||
-        info.description.toLowerCase().includes(query.toLowerCase()),
-    );
+    const results = Object.entries(registry).filter(([key, info]) => {
+      if (!query) return true;
+
+      const searchKey = query.toLowerCase();
+      return (
+        key.toLowerCase().includes(searchKey) ||
+        info.description.toLowerCase().includes(searchKey)
+      );
+    });
 
     if (results.length === 0) {
       p.note(`${t.not_found} "${query}".`, "X");
@@ -231,7 +238,11 @@ cli
       .map(([key, info]) => `${color.cyan(key)} — ${info.description}`)
       .join("\n");
 
-    p.note(formattedResults, `${t.found_matches}: ${results.length}`);
+    const noteTitle = query
+      ? `${t.found_matches}: ${results.length}`
+      : `${t.local_themes_found || "Themes"}: ${results.length}`;
+
+    p.note(formattedResults, noteTitle);
     p.outro(color.green(t.search_outro));
   });
 
@@ -316,16 +327,29 @@ cli
 
         if (await fs.pathExists(fullDestPath)) {
           const lstat = await fs.lstat(fullDestPath);
+          const folderName = path.basename(fullDestPath);
 
           if (!lstat.isSymbolicLink()) {
             await fs.ensureDir(backupSessionDir);
-            const folderName = path.basename(fullDestPath);
             const backupPath = path.join(backupSessionDir, folderName);
 
             await fs.move(fullDestPath, backupPath);
-            backupMeta[folderName] = fullDestPath;
+            backupMeta[folderName] = {
+              type: "dir",
+              originalPath: fullDestPath,
+            };
             hasBackup = true;
           } else {
+            await fs.ensureDir(backupSessionDir);
+            const linkTarget = await fs.readlink(fullDestPath);
+
+            backupMeta[folderName] = {
+              type: "symlink",
+              originalPath: fullDestPath,
+              pointsTo: linkTarget,
+            };
+            hasBackup = true;
+
             await fs.remove(fullDestPath);
           }
         }
@@ -426,20 +450,27 @@ cli
       const targetBackupDir = path.join(backupsDir, selectedBackup);
       const meta = await fs.readJson(path.join(targetBackupDir, "meta.json"));
 
-      for (const [folderName, originalPath] of Object.entries(meta)) {
-        const backupItemPath = path.join(targetBackupDir, folderName);
+      for (const [folderName, data] of Object.entries(meta)) {
+        const isOldFormat = typeof data === "string";
+        const originalPath = isOldFormat ? data : data.originalPath;
+        const type = isOldFormat ? "dir" : data.type;
 
         if (await fs.pathExists(originalPath)) {
           await fs.remove(originalPath);
         }
 
-        if (await fs.pathExists(backupItemPath)) {
-          await fs.move(backupItemPath, originalPath);
+        if (type === "symlink") {
+          await fs.ensureDir(path.dirname(originalPath));
+          await fs.ensureSymlink(data.pointsTo, originalPath);
+        } else {
+          const backupItemPath = path.join(targetBackupDir, folderName);
+          if (await fs.pathExists(backupItemPath)) {
+            await fs.move(backupItemPath, originalPath);
+          }
         }
       }
 
       await fs.remove(targetBackupDir);
-
       s.stop(color.green(t.rollback_ok));
     } catch (err) {
       s.stop(color.red(t.rollback_err));
