@@ -1,6 +1,6 @@
 {
   "name": "hyprthemer",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A sleek CLI tool to search, install, and rollback Hyprland desktop themes.",
   "main": "index.js",
   "type": "module",
