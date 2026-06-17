@@ -21,15 +21,15 @@
 * **Rollback System:** Made a mistake? Revert to your previous configuration with a single command.
 
 ## 🚀 Installation
+📋 Requirements & Compatibility:
+* hyprthemer is a platform-independent Node.js tool and can run on any Linux distribution.
+* However, it is specifically tailored for Hyprland composite manager environments.
+  It is highly recommended to use it on Arch-based distributions, as most Hyprland themes and components (eww, waybar, specialized fonts) are more easily accessible via pacman and AUR.
+* Make sure you have [Node.js](https://nodejs.org/) installed on your system.  
 
-Make sure you have [Node.js](https://nodejs.org/) installed on your system.
-* Arch:
+Arch:
 ```bash
 sudo pacman -S nodejs
-```
-Debian/Ubuntu:
-```bash
-sudo apt install nodejs npm
 ```
 Then run:
 ```bash
